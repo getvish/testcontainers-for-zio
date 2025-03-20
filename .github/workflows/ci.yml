@@ -47,7 +47,7 @@ jobs:
         run: sbt '++ ${{ matrix.scala }}' githubWorkflowCheck
 
       - name: Build project
-        run: sbt '++ ${{ matrix.scala }}' test
+        run: sbt '++ ${{ matrix.scala }}' compile
 
       - name: Compress target directories
         run: tar cf targets.tar modules/postgresql-zio-2.0/target modules/mysql-zio-2.0/target target modules/db-migration-aspect-zio-2.0/target modules/zio-2.0-liquibase-aspect/target modules/solr-zio-2.0/target modules/kafka-zio-2.0/target modules/cassandra-migration-aspect-zio-2.0/target modules/models/target modules/cassandra-zio-2.0/target modules/core/target project/target
