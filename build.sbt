@@ -1,5 +1,3 @@
-import ZioEcosystemProjectPlugin.autoImport._
-
 ThisBuild / version       := "0.10.0"
 ThisBuild / versionScheme := Some("early-semver")
 ThisBuild / organization  := "io.github.scottweaver"
@@ -32,74 +30,78 @@ lazy val root = project
   .aggregate(
     core,
     models,
-    `db-migration-aspect`,
     `db-migration-aspect-Zio2`,
     liquibaseAspect,
-    mysql,
     mysqlZio2,
-    postgres,
     postgresZio2,
-    kafka,
     kafkaZio2,
-    cassandra,
     cassandraZio2,
-    `cassandra-migration-aspect`,
     `cassandra-migration-aspect-Zio2`,
     solrZio2
     // docs
   )
 
+Global / onChangedBuildSource := ReloadOnSourceChanges
+
+val cassandraDriverVersion     = "4.14.1"
+val zioVersion                 = "2.1.16"
+val zioJsonVersion             = "0.7.39"
+val zioPreludeVersion          = "1.0.0-RC15"
+val zioMagicVersion            = "0.3.10"
+val zioKafkaVersion            = "0.17.1"
+val zio2KafkaVersion           = "2.0.0"
+val zioHttpVersion             = "0.0.4"
+val testcontainersScalaVersion = "0.43.0"
+val mysqlConnnectorJVersion    = "8.0.29"
+val postgresqlDriverVersion    = "42.7.5"
+val slf4jVersion               = "1.7.36"
+val logbackVersion             = "1.2.6"
+val flywayVersion              = "8.1.0"
+val cassandraMigrationsVersion = "2.5.0_v4"
+val liquibaseVersion           = "4.31.1"
+val nettyVersion               = "4.1.79.Final"
+
+lazy val sharedSettings = Seq(
+  libraryDependencies ++= Seq(
+    "dev.zio" %% "zio" % zioVersion
+  ),
+  scalaVersion := "3.4.3"
+)
+
 lazy val core = project
   .in(file("modules/core"))
   .settings(
-    name      := "zillen",
-    zioSeries := ZIOSeries.Series2X,
+    name := "zillen",
     testSettings,
-    publishSettings,
+    sharedSettings,
     libraryDependencies ++= Seq(
-      "dev.zio" %% "zio-prelude"                   % V.zioPreludeVersion,
-      "dev.zio" %% "zio-json"                      % V.zioJsonVersion,
-      "dev.zio" %% "zio-streams"                   % V.zio2xVersion,
-      "io.netty" % "netty-codec-http"              % V.nettyVersion,
-      "io.netty" % "netty-handler"                 % V.nettyVersion,
-      "io.netty" % "netty-transport-native-epoll"  % V.nettyVersion classifier "linux-x86_64",
-      "io.netty" % "netty-transport-native-kqueue" % V.nettyVersion classifier "osx-x86_64",
-      "io.netty" % "netty-transport-native-kqueue" % V.nettyVersion classifier "osx-aarch_64"
+      "dev.zio" %% "zio-prelude"                   % zioPreludeVersion,
+      "dev.zio" %% "zio-json"                      % zioJsonVersion,
+      "dev.zio" %% "zio-streams"                   % zioVersion,
+      "io.netty" % "netty-codec-http"              % nettyVersion,
+      "io.netty" % "netty-handler"                 % nettyVersion,
+      "io.netty" % "netty-transport-native-epoll"  % nettyVersion classifier "linux-x86_64",
+      "io.netty" % "netty-transport-native-kqueue" % nettyVersion classifier "osx-x86_64",
+      "io.netty" % "netty-transport-native-kqueue" % nettyVersion classifier "osx-aarch_64"
     )
   )
 
 lazy val models = project
   .in(file("modules/models"))
   .settings(
-    name     := "zio-testcontainers-models",
-    needsZio := false,
-    publishSettings
+    name := "zio-testcontainers-models",
+    sharedSettings
   )
-
-lazy val `db-migration-aspect` = project
-  .in(file("modules/db-migration-aspect"))
-  .settings(
-    zioSeries := ZIOSeries.Series1X,
-    testSettings,
-    publishSettings,
-    name := "zio-db-migration-aspect",
-    libraryDependencies ++= Seq(
-      "org.flywaydb" % "flyway-core" % V.flywayVersion,
-      "dev.zio"     %% "zio-test"    % V.zio1xVersion
-    )
-  )
-  .dependsOn(models, mysql % "test->test")
 
 lazy val `db-migration-aspect-Zio2` = project
   .in(file("modules/db-migration-aspect-zio-2.0"))
   .settings(
-    zioSeries := ZIOSeries.Series2X,
     testSettings,
-    publishSettings,
     name := "zio-2.0-db-migration-aspect",
+    sharedSettings,
     libraryDependencies ++= Seq(
-      "org.flywaydb" % "flyway-core" % V.flywayVersion,
-      "dev.zio"     %% "zio-test"    % V.zio2xVersion
+      "dev.zio"     %% "zio-test"    % zioVersion,
+      "org.flywaydb" % "flyway-core" % flywayVersion
     )
   )
   .dependsOn(models, mysqlZio2 % "test->test")
@@ -107,55 +109,25 @@ lazy val `db-migration-aspect-Zio2` = project
 lazy val liquibaseAspect = project
   .in(file("modules/zio-2.0-liquibase-aspect"))
   .settings(
-    zioSeries := ZIOSeries.Series2X,
     testSettings,
-    publishSettings,
     name := "zio-2.0-liquibase-aspect",
+    sharedSettings,
     libraryDependencies ++= Seq(
-      "org.liquibase" % "liquibase-core" % V.liquibaseVersion,
-      "dev.zio"      %% "zio-test"       % V.zio2xVersion
+      "org.liquibase" % "liquibase-core" % liquibaseVersion
     )
   )
   .dependsOn(models, postgresZio2 % "test->test")
-
-lazy val mysql =
-  project
-    .in(file("modules/mysql"))
-    .settings(
-      zioSeries := ZIOSeries.Series1X,
-      testcontainersScalaSettings,
-      name := "zio-testcontainers-mysql",
-      libraryDependencies ++= Seq(
-        "com.dimafeng" %% "testcontainers-scala-mysql" % V.testcontainersScalaVersion,
-        "mysql"         % "mysql-connector-java"       % V.mysqlConnnectorJVersion
-      )
-    )
-    .dependsOn(models)
 
 lazy val mysqlZio2 =
   project
     .in(file("modules/mysql-zio-2.0"))
     .settings(
-      zioSeries := ZIOSeries.Series2X,
       testcontainersScalaSettings,
       name := "zio-2.0-testcontainers-mysql",
+      sharedSettings,
       libraryDependencies ++= Seq(
-        "com.dimafeng" %% "testcontainers-scala-mysql" % V.testcontainersScalaVersion,
-        "mysql"         % "mysql-connector-java"       % V.mysqlConnnectorJVersion
-      )
-    )
-    .dependsOn(models)
-
-lazy val postgres =
-  project
-    .in(file("modules/postgresql"))
-    .settings(
-      zioSeries := ZIOSeries.Series1X,
-      testcontainersScalaSettings,
-      name := "zio-testcontainers-postgresql",
-      libraryDependencies ++= Seq(
-        "com.dimafeng"  %% "testcontainers-scala-postgresql" % V.testcontainersScalaVersion,
-        "org.postgresql" % "postgresql"                      % V.postgresqlDriverVersion
+        "com.dimafeng" %% "testcontainers-scala-mysql" % testcontainersScalaVersion,
+        "mysql"         % "mysql-connector-java"       % mysqlConnnectorJVersion
       )
     )
     .dependsOn(models)
@@ -164,95 +136,53 @@ lazy val postgresZio2 =
   project
     .in(file("modules/postgresql-zio-2.0"))
     .settings(
-      zioSeries := ZIOSeries.Series2X,
       testcontainersScalaSettings,
       name := "zio-2.0-testcontainers-postgresql",
+      sharedSettings,
       libraryDependencies ++= Seq(
-        "com.dimafeng"  %% "testcontainers-scala-postgresql" % V.testcontainersScalaVersion,
-        "org.postgresql" % "postgresql"                      % V.postgresqlDriverVersion
+        "com.dimafeng"  %% "testcontainers-scala-postgresql" % testcontainersScalaVersion,
+        "org.postgresql" % "postgresql"                      % postgresqlDriverVersion
       )
     )
     .dependsOn(models, core)
-
-lazy val kafka =
-  project
-    .in(file("modules/kafka"))
-    .settings(
-      zioSeries := ZIOSeries.Series1X,
-      testcontainersScalaSettings,
-      name := "zio-testcontainers-kafka",
-      libraryDependencies ++= Seq(
-        "dev.zio"      %% "zio-kafka"                  % V.zioKafkaVersion,
-        "com.dimafeng" %% "testcontainers-scala-kafka" % V.testcontainersScalaVersion
-      )
-    )
 
 lazy val kafkaZio2 =
   project
     .in(file("modules/kafka-zio-2.0"))
     .settings(
-      zioSeries := ZIOSeries.Series2X,
       testcontainersScalaSettings,
       name := "zio-2.0-testcontainers-kafka",
+      sharedSettings,
       libraryDependencies ++= Seq(
-        "dev.zio"      %% "zio-kafka"                  % V.zio2KafkaVersion,
-        "com.dimafeng" %% "testcontainers-scala-kafka" % V.testcontainersScalaVersion
+        "dev.zio"      %% "zio-kafka"                  % zio2KafkaVersion,
+        "com.dimafeng" %% "testcontainers-scala-kafka" % testcontainersScalaVersion
       )
     )
-
-lazy val `cassandra-migration-aspect` = project
-  .in(file("modules/cassandra-migration-aspect"))
-  .settings(
-    zioSeries := ZIOSeries.Series1X,
-    testSettings,
-    publishSettings,
-    name := "zio-cassandra-migration-aspect",
-    libraryDependencies ++= Seq(
-      "org.cognitor.cassandra" % "cassandra-migration" % V.cassandraMigrationsVersion,
-      "com.datastax.oss"       % "java-driver-core"    % V.cassandraDriverVersion,
-      "dev.zio"               %% "zio-test"            % V.zio1xVersion
-    )
-  )
-  .dependsOn(cassandra % "test->test")
 
 lazy val `cassandra-migration-aspect-Zio2` = project
   .in(file("modules/cassandra-migration-aspect-zio-2.0"))
   .settings(
-    zioSeries := ZIOSeries.Series2X,
     testSettings,
-    publishSettings,
     name := "zio-2.0-cassandra-migration-aspect",
+    sharedSettings,
     libraryDependencies ++= Seq(
-      "org.cognitor.cassandra" % "cassandra-migration" % V.cassandraMigrationsVersion,
-      "com.datastax.oss"       % "java-driver-core"    % V.cassandraDriverVersion,
-      "dev.zio"               %% "zio-test"            % V.zio1xVersion
+      "dev.zio"               %% "zio-test"            % zioVersion,
+      "org.cognitor.cassandra" % "cassandra-migration" % cassandraMigrationsVersion,
+      "com.datastax.oss"       % "java-driver-core"    % cassandraDriverVersion
     )
   )
   .dependsOn(cassandraZio2 % "test->test")
-
-lazy val cassandra =
-  project
-    .in(file("modules/cassandra"))
-    .settings(
-      zioSeries := ZIOSeries.Series1X,
-      name      := "zio-testcontainers-cassandra",
-      testcontainersScalaSettings,
-      libraryDependencies ++= Seq(
-        "com.dimafeng"    %% "testcontainers-scala-cassandra" % V.testcontainersScalaVersion,
-        "com.datastax.oss" % "java-driver-core"               % V.cassandraDriverVersion
-      )
-    )
 
 lazy val cassandraZio2 =
   project
     .in(file("modules/cassandra-zio-2.0"))
     .settings(
-      zioSeries := ZIOSeries.Series2X,
       testcontainersScalaSettings,
       name := "zio-2.0-testcontainers-cassandra",
+      sharedSettings,
       libraryDependencies ++= Seq(
-        "com.dimafeng"    %% "testcontainers-scala-cassandra" % V.testcontainersScalaVersion,
-        "com.datastax.oss" % "java-driver-core"               % V.cassandraDriverVersion
+        "com.dimafeng"    %% "testcontainers-scala-cassandra" % testcontainersScalaVersion,
+        "com.datastax.oss" % "java-driver-core"               % cassandraDriverVersion
       )
     )
 
@@ -260,64 +190,33 @@ lazy val solrZio2 =
   project
     .in(file("modules/solr-zio-2.0"))
     .settings(
-      zioSeries := ZIOSeries.Series2X,
       testcontainersScalaSettings,
       name := "zio-2.0-testcontainers-solr",
+      sharedSettings,
       libraryDependencies ++= Seq(
-        "com.dimafeng" %% "testcontainers-scala-solr" % V.testcontainersScalaVersion,
-        "dev.zio"      %% "zio-http"                  % V.zioHttpVersion % Test
+        "com.dimafeng" %% "testcontainers-scala-solr" % testcontainersScalaVersion,
+        "dev.zio"      %% "zio-http"                  % zioHttpVersion % Test
       )
     )
 
 def testSettings: Seq[Setting[_]] = Seq(
-  libraryDependencies ++= {
-    CrossVersion.partialVersion(scalaVersion.value) match {
-      case Some((3, _)) => Seq()
-      case _ if zioSeries.value == ZIOSeries.Series1X && needsZio.value =>
-        Seq(
-          "io.github.kitlangton" %% "zio-magic" % V.zioMagicVersion % Test
-        )
-      case _ => Seq()
-    }
-  },
-  Test / fork := true
+  Test / fork := true,
+  libraryDependencies ++= Seq(
+    "dev.zio" %% "zio-test"     % zioVersion % Test,
+    "dev.zio" %% "zio-test-sbt" % zioVersion % Test
+  ),
+  testFrameworks += new TestFramework("zio.test.sbt.ZTestFramework")
 )
 
 def testcontainersScalaSettings =
   testSettings ++ Seq(
     // Prevent slf4j 2.x from ruining EVERYTHING :(
     dependencyOverrides ++= Seq(
-      "org.slf4j" % "slf4j-api" % V.slf4jVersion
+      "org.slf4j" % "slf4j-api" % slf4jVersion
     ),
     libraryDependencies ++= Seq(
-      "com.dimafeng"  %% "testcontainers-scala-core" % V.testcontainersScalaVersion,
-      "org.slf4j"      % "slf4j-api"                 % V.slf4jVersion,
-      "ch.qos.logback" % "logback-classic"           % V.logbackVersion % Test
+      "com.dimafeng"  %% "testcontainers-scala-core" % testcontainersScalaVersion,
+      "org.slf4j"      % "slf4j-api"                 % slf4jVersion,
+      "ch.qos.logback" % "logback-classic"           % logbackVersion % Test
     )
-  ) ++ publishSettings
-
-lazy val publishSettings =
-  Seq(
-    pomIncludeRepository := { _ => false },
-    publishTo := {
-      val nexus = "https://s01.oss.sonatype.org/"
-      if (isSnapshot.value) Some("snapshots" at nexus + "content/repositories/snapshots")
-      else Some("releases" at nexus + "service/local/staging/deploy/maven2")
-    },
-    publishMavenStyle := true
   )
-
-lazy val docs = project
-  .in(file("docs-project"))
-  .settings(
-    publish / skip := true,
-    moduleName     := "zio-testcontainers-docs",
-    scalacOptions -= "-Yno-imports",
-    ScalaUnidoc / unidoc / unidocProjectFilter := inProjects(root),
-    ScalaUnidoc / unidoc / target              := (LocalRootProject / baseDirectory).value / "website" / "static" / "api",
-    cleanFiles += (ScalaUnidoc / unidoc / target).value,
-    docusaurusCreateSite     := docusaurusCreateSite.dependsOn(Compile / unidoc).value,
-    docusaurusPublishGhpages := docusaurusPublishGhpages.dependsOn(Compile / unidoc).value
-  )
-  .dependsOn(root)
-  .enablePlugins(DocusaurusPlugin, ScalaUnidocPlugin, DocusaurusExtrasPlugin)

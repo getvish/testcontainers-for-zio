@@ -75,7 +75,7 @@ final class PostgresContainer
       .tapError(t => ZIO.logWarning(s"Failed to establish a connection to Postgres @ '$url'. Cause: ${t.getMessage})"))
   }
 
-  def readyCheck(container: Container): RIO[PostgresContainer.Settings with Scope, Boolean] =
+  def readyCheck(container: Container): RIO[PostgresContainer.Settings & Scope, Boolean] =
     for {
       settings <- ZIO.service[PostgresContainer.Settings]
       url      <- makeUrl(container.networkSettings.ports, settings).mapError(_.asException)
@@ -85,7 +85,7 @@ final class PostgresContainer
 
   def makeZEnvironment(
     container: Container
-  ): ZIO[PostgresContainer.Settings with Scope, Nothing, ZEnvironment[PostgresContainer.ROut]] =
+  ): ZIO[PostgresContainer.Settings & Scope, Nothing, ZEnvironment[PostgresContainer.ROut]] =
     (for {
       settings        <- ZIO.service[PostgresContainer.Settings]
       url             <- makeUrl(container.networkSettings.ports, settings).mapError(_.asException)
@@ -144,9 +144,9 @@ object PostgresContainer {
     } ++ ContainerSettings.default[PostgresContainer](containerSettingsBuilder)
   }
 
-  type ROut = JdbcInfo with DataSource with Connection with Container
+  type ROut = JdbcInfo & DataSource & Connection & Container
 
-  type RIn = Settings with Scope
+  type RIn = Settings & Scope
 
   val layer = (new PostgresContainer).layer
 

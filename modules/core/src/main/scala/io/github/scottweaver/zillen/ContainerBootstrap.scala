@@ -43,7 +43,7 @@ abstract class ContainerBootstrap[RI, RO, ME <: ContainerBootstrap[RI, RO, ME]](
       containerName = Some(containerName)
     )
 
-  type RI0 = RI with ReadyCheck with Interpreter with Network with ContainerSettings[ME] with Scope
+  type RI0 = RI & ReadyCheck & Interpreter & Network & ContainerSettings[ME] & Scope
 
   def layer(implicit ev2: Tag[ME]): ZLayer[RI0, Nothing, RO] = ZLayer.fromZIOEnvironment {
 
