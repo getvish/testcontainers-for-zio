@@ -17,20 +17,19 @@
 package io.github.scottweaver.zio.testcontainers.solr
 
 import com.dimafeng.testcontainers.SolrContainer
-import zio._
+import zio.*
 
-object ZSolrContainer {
+object ZSolrContainer:
   type Settings = SolrContainer.Def
 
-  object Settings {
+  object Settings:
     val default: ULayer[Settings] = ZLayer.succeed(SolrContainer.Def())
-  }
 
   val live: ZLayer[Settings, Nothing, SolrContainer] = ZLayer.scoped {
-    for {
+    for
       settings  <- ZIO.service[Settings]
       container <- makeContainer(settings)
-    } yield container
+    yield container
   }
 
   def makeContainer(settings: Settings): ZIO[Scope, Nothing, SolrContainer] =
@@ -39,4 +38,3 @@ object ZSolrContainer {
         .attempt(container.stop())
         .ignoreLogged
     )
-}

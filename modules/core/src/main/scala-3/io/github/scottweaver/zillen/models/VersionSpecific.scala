@@ -17,16 +17,15 @@
 package io.github.scottweaver
 package zillen
 
-import zio.prelude._
+import zio.prelude.*
 
-object VersionSpecific {
+object VersionSpecific:
 
-  trait ContainerNameAssertion { self: Subtype[String] =>
+  trait ContainerNameAssertion:
+    self: Subtype[String] =>
     override inline def assertion =
       Assertion.matches("""^/?[a-zA-Z0-9][a-zA-Z0-9_.-]+$""")
-  }
 
-  trait HostPortValidation { self: Subtype[Int] =>
+  trait HostPortValidation:
+    self: Subtype[Int] =>
     override inline def assertion = Assertion.between(1, 65535)
-  }
-}

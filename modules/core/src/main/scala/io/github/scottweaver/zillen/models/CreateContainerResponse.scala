@@ -18,13 +18,12 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 
 final case class CreateContainerResponse(
-  @jsonField("Id") id: ContainerId,
-  @jsonField("Warnings") warnings: List[String]
+    @jsonField("Id") id: ContainerId,
+    @jsonField("Warnings") warnings: List[String]
 )
 
-object CreateContainerResponse {
+object CreateContainerResponse:
   implicit val createContainerResponseDecoder: JsonDecoder[CreateContainerResponse] = DeriveJsonDecoder.gen
-}

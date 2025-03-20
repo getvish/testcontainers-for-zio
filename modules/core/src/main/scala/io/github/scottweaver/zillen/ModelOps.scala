@@ -17,12 +17,13 @@
 package io.github.scottweaver
 package zillen
 
-import zio._
-import zio.prelude._
+import zio.*
+import zio.prelude.*
 
-import models._
+import models.*
 
-private[zillen] trait ModelOps { self: FailureOps =>
+private[zillen] trait ModelOps:
+  self: FailureOps =>
 
   def makeContainerName(name: String): Validation[String, ContainerName] =
     ContainerName.make(name)
@@ -32,9 +33,9 @@ private[zillen] trait ModelOps { self: FailureOps =>
       .mapError(DockerContainerFailure.InvalidDockerConfiguration(_))
 
   def makeExposedTCPPorts(ports: Int*): ProtocolPort.Exposed =
-    ProtocolPort.Exposed.make(ports.map(makeTCPPort): _*)
+    ProtocolPort.Exposed.make(ports.map(makeTCPPort)*)
 
-  def makeEnv(kvs: (String, String)*): Env = Env.make(kvs: _*)
+  def makeEnv(kvs: (String, String)*): Env = Env.make(kvs*)
 
   def makeHostConfig(portMap: PortMap): HostConfig =
     HostConfig(portMap)
@@ -45,10 +46,9 @@ private[zillen] trait ModelOps { self: FailureOps =>
     makeImage(imageTag).toZIO
       .mapError(DockerContainerFailure.InvalidDockerConfiguration(_))
 
-  def mirrorExposedPorts(ports: ExposedPorts) = {
+  def mirrorExposedPorts(ports: ExposedPorts) =
     val portMaps = ports.ports.map(pp => pp -> NonEmptyChunk(HostInterface.fromPortProtocol(pp)))
-    PortMap.make(portMaps: _*)
-  }
+    PortMap.make(portMaps*)
 
   def automapExposedPorts(exposed: ProtocolPort.Exposed): DockerIO[Network, PortMap] =
     PortMap
@@ -60,20 +60,16 @@ private[zillen] trait ModelOps { self: FailureOps =>
 
   def makeSCTPPort(port: Int): ProtocolPort = ProtocolPort.makeSCTPPort(port)
 
-  object protocol {
+  object protocol:
     val SCTP = Protocol.SCTP
     val TCP  = Protocol.TCP
     val UDP  = Protocol.UDP
-  }
 
-  object status {
-    import models.State._
+  object status:
+    import models.State.*
     val Created    = Status.Created
     val Running    = Status.Running
     val Paused     = Status.Paused
     val Restarting = Status.Restarting
     val Exited     = Status.Exited
     val Dead       = Status.Dead
-  }
-
-}

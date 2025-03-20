@@ -20,13 +20,13 @@ package netty
 
 import io.netty.bootstrap.Bootstrap
 import io.netty.buffer.Unpooled
-import io.netty.handler.codec.http._
-import zio._
-import zio.test._
+import io.netty.handler.codec.http.*
+import zio.*
+import zio.test.*
 
-import zillen._
+import zillen.*
 
-object NettyRequestSpec extends ZIOSpecDefault {
+object NettyRequestSpec extends ZIOSpecDefault:
   def spec =
     suite("NettyRequestSpec")(
       test("test") {
@@ -72,5 +72,3 @@ object NettyRequestSpec extends ZIOSpecDefault {
         Scope.default,
         NettyRequestHandler.layer
       )
-
-}

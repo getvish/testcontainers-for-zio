@@ -19,23 +19,22 @@ package io.github.scottweaver.zio.testcontainers.cassandra
 import com.datastax.oss.driver.api.core.CqlSession
 import com.datastax.oss.driver.internal.core.metadata.DefaultEndPoint
 import com.dimafeng.testcontainers.CassandraContainer
-import zio._
+import zio.*
 
 import java.net.InetSocketAddress
 // import org.testcontainers.utility.DockerImageName
 
-object ZCassandraContainer {
+object ZCassandraContainer:
 
   type Settings = CassandraContainer.Def
 
-  object Settings {
+  object Settings:
     // val default = ZLayer.succeed(CassandraContainer.Def(dockerImageName = DockerImageName.parse("cassandra:4.0.4")))
     val default = ZLayer.succeed(CassandraContainer.Def())
-  }
 
   val session = ZIO.service[CqlSession]
 
-  val live = {
+  val live =
     def makeContainer(settings: Settings) =
       ZIO.acquireRelease(
         ZIO.attemptBlocking {
@@ -66,12 +65,9 @@ object ZCassandraContainer {
       )(session => ZIO.attemptBlocking(session.close()).orDie)
 
     ZLayer.scopedEnvironment {
-      for {
+      for
         settings  <- ZIO.service[Settings]
         container <- makeContainer(settings)
         session   <- makeSession(container)
-      } yield ZEnvironment(container, session)
+      yield ZEnvironment(container, session)
     }
-  }
-
-}

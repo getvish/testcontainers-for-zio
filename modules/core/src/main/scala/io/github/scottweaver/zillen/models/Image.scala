@@ -18,10 +18,9 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 import zio.prelude.Subtype
 
-object Image extends Subtype[String] {
+object Image extends Subtype[String]:
   implicit val ImageCodec: JsonCodec[Image.Type] =
     JsonCodec.string.transform(apply(_), identity)
-}

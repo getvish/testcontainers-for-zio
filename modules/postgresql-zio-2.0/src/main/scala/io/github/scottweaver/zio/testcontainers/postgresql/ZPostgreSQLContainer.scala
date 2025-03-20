@@ -19,21 +19,21 @@ package io.github.scottweaver.zio.testcontainers.postgres
 import com.dimafeng.testcontainers.PostgreSQLContainer
 import io.github.scottweaver.models.JdbcInfo
 import org.testcontainers.utility.DockerImageName
-import zio._
+import zio.*
 
 import java.sql.DriverManager
 // import javax.sql.DataSource
 
-object ZPostgreSQLContainer {
+object ZPostgreSQLContainer:
   final case class Settings(
-    imageVersion: String,
-    databaseName: String,
-    username: String,
-    password: String,
-    imageName: String = "postgres"
+      imageVersion: String,
+      databaseName: String,
+      username: String,
+      password: String,
+      imageName: String = "postgres"
   )
 
-  object Settings {
+  object Settings:
     val default = ZLayer.succeed(
       Settings(
         "latest",
@@ -42,9 +42,8 @@ object ZPostgreSQLContainer {
         PostgreSQLContainer.defaultPassword
       )
     )
-  }
 
-  val live = {
+  val live =
 
     def makeScopedConnection(container: PostgreSQLContainer) =
       ZIO.acquireRelease(
@@ -81,11 +80,11 @@ object ZPostgreSQLContainer {
       )
 
     ZLayer.scopedEnvironment {
-      for {
+      for
         settings  <- ZIO.service[Settings]
         container <- makeScopedContainer(settings)
         conn      <- makeScopedConnection(container)
-      } yield {
+      yield
         val jdbcInfo = JdbcInfo(
           driverClassName = container.driverClassName,
           jdbcUrl = container.jdbcUrl,
@@ -98,7 +97,4 @@ object ZPostgreSQLContainer {
         dataSource.setPassword(jdbcInfo.password)
 
         ZEnvironment(jdbcInfo, conn, dataSource, container)
-      }
     }
-  }
-}

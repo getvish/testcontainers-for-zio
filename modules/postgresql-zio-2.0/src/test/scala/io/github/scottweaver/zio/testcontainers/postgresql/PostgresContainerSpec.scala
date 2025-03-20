@@ -18,16 +18,16 @@ package io.github.scottweaver.zio.testcontainers.postgres
 
 import io.github.scottweaver.models.JdbcInfo
 import io.github.scottweaver.zillen.Docker
-import io.github.scottweaver.zillen.models._
-import io.github.scottweaver.zio.testcontainers.postgresql._
-import zio._
-import zio.test._
+import io.github.scottweaver.zillen.models.*
+import io.github.scottweaver.zio.testcontainers.postgresql.*
+import zio.*
+import zio.test.*
 
 import java.sql.Connection
 import javax.sql.DataSource
 // import io.github.scottweaver.zillen.ContainerSettings
 
-object PostgresContainerSpec extends ZIOSpecDefault {
+object PostgresContainerSpec extends ZIOSpecDefault:
 
   private def imageSpec(imageName: String, imageVersion: String = "latest") =
     test(s"Should start up a $imageName:$imageVersion container that can be queried.") {
@@ -40,24 +40,23 @@ object PostgresContainerSpec extends ZIOSpecDefault {
         }
 
       def sqlTestOnDs(ds: DataSource) =
-        for {
+        for
           conn   <- ZIO.attempt(ds.getConnection)
           result <- sqlTestQuery(conn)
-
-        } yield (result)
+        yield result
 
       val expectedContainerName = ContainerName.unsafeMake(
         "/zio-postgres-test-container"
       ) // Docker adds a preceding slash to the original container name.
 
-      for {
+      for
         conn      <- ZIO.service[Connection]
         ds        <- ZIO.service[DataSource]
         container <- ZIO.service[InspectContainerResponse]
         _         <- ZIO.service[JdbcInfo]
         result    <- sqlTestQuery(conn)
         result2   <- sqlTestOnDs(ds)
-      } yield assertTrue(
+      yield assertTrue(
         result == 1,
         result2 == 1,
         container.hostConfig.portBindings.findExternalHostPort(5432, Protocol.TCP).nonEmpty,
@@ -79,4 +78,3 @@ object PostgresContainerSpec extends ZIOSpecDefault {
       imageSpec("postgres"),
       imageSpec("timescale/timescaledb", "latest-pg14")
     ) @@ TestAspect.sequential
-}

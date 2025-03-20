@@ -18,18 +18,17 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
-import zio.json.ast._
+import zio.json.*
+import zio.json.ast.*
 
 final case class ProgressDetail(current: Long, total: Long)
 
-object ProgressDetail {
+object ProgressDetail:
 
   implicit val progressDetailDecoder: JsonDecoder[ProgressDetail] =
     JsonDecoder[Json.Obj].mapOrFail { obj =>
-      for {
+      for
         current <- extractValue("current", obj, 0L)
         total   <- extractValue("total", obj, 0L)
-      } yield ProgressDetail(current, total)
+      yield ProgressDetail(current, total)
     }
-}

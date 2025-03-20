@@ -43,16 +43,16 @@ lazy val root = project
 
 Global / onChangedBuildSource := ReloadOnSourceChanges
 
-val cassandraDriverVersion     = "4.14.1"
+val cassandraDriverVersion     = "4.17.0"
 val zioVersion                 = "2.1.16"
 val zioJsonVersion             = "0.7.39"
-val zioPreludeVersion          = "1.0.0-RC15"
+val zioPreludeVersion          = "1.0.0-RC39"
 val zioMagicVersion            = "0.3.10"
 val zioKafkaVersion            = "0.17.1"
-val zio2KafkaVersion           = "2.0.0"
-val zioHttpVersion             = "0.0.4"
+val zio2KafkaVersion           = "2.11.0"
+val zioHttpVersion             = "3.1.0"
 val testcontainersScalaVersion = "0.43.0"
-val mysqlConnnectorJVersion    = "8.0.29"
+val mysqlConnnectorJVersion    = "8.0.33"
 val postgresqlDriverVersion    = "42.7.5"
 val slf4jVersion               = "1.7.36"
 val logbackVersion             = "1.2.6"

@@ -18,15 +18,14 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 
 final case class CreateContainerRequest(
-  @jsonField("Env") env: Env,
-  @jsonField("ExposedPorts") exposedPorts: ProtocolPort.Exposed,
-  @jsonField("HostConfig") hostConfig: HostConfig,
-  @jsonField("Image") image: Image
+    @jsonField("Env") env: Env,
+    @jsonField("ExposedPorts") exposedPorts: ProtocolPort.Exposed,
+    @jsonField("HostConfig") hostConfig: HostConfig,
+    @jsonField("Image") image: Image
 )
 
-object CreateContainerRequest {
+object CreateContainerRequest:
   implicit val encoder: JsonEncoder[CreateContainerRequest] = DeriveJsonEncoder.gen
-}

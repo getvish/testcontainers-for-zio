@@ -19,15 +19,15 @@ package zillen
 package netty
 
 import io.netty.buffer.ByteBuf
-import io.netty.channel._
-import io.netty.handler.codec.http._
-import zio._
-import zio.stream._
+import io.netty.channel.*
+import io.netty.handler.codec.http.*
+import zio.*
+import zio.stream.*
 
-import java.io._
+import java.io.*
 import java.nio.charset.Charset
 
-private[zillen] class StreamedBodyHandler(callback: () => Unit) extends ChannelInboundHandlerAdapter {
+private[zillen] class StreamedBodyHandler(callback: () => Unit) extends ChannelInboundHandlerAdapter:
 
   private val pos = new PipedOutputStream()
   private val pis = new PipedInputStream()
@@ -38,39 +38,35 @@ private[zillen] class StreamedBodyHandler(callback: () => Unit) extends ChannelI
     .mapAccum(Chunk.empty[Byte]) { (acc, b) =>
       def isCRLF(b: Byte) = b == 10 || b == 13
 
-      if (isCRLF(b)) {
+      if isCRLF(b) then
         val noCRLF = acc.filterNot(isCRLF).toArray
         val str    = new String(noCRLF, Charset.forName("UTF-8"))
         (Chunk.empty, Some(str))
-      } else (acc :+ b, None)
+      else (acc :+ b, None)
     }
     .collect { case Some(s) => s }
     .filterNot(_.isEmpty)
 
   private def writeToStream(byteBuf: ByteBuf) =
-    if (byteBuf.isReadable()) {
+    if byteBuf.isReadable() then
       val rb   = byteBuf.readableBytes()
       val buff = new Array[Byte](rb)
       byteBuf.readBytes(buff)
       pos.write(buff)
       pos.flush()
-    }
 
-  override def channelRead(ctx: ChannelHandlerContext, msg: Any): Unit = {
+  override def channelRead(ctx: ChannelHandlerContext, msg: Any): Unit =
 
-    msg match {
+    msg match
       case content: DefaultHttpContent =>
         writeToStream(content.content())
       case content: FullHttpResponse =>
         writeToStream(content.content())
         try pos.close()
-        finally (callback())
+        finally callback()
       case _: LastHttpContent =>
         try pos.close()
-        finally (callback())
+        finally callback()
       case _ =>
-    }
 
     super.channelRead(ctx, msg)
-  }
-}

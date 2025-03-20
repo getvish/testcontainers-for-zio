@@ -19,6 +19,5 @@ package io.github.scottweaver.zillen
 import io.netty.bootstrap.Bootstrap
 import zio.ZLayer
 
-package object netty {
+package object netty:
   val nettyBootstrapLayer = ZLayer.succeed(new Bootstrap)
-}

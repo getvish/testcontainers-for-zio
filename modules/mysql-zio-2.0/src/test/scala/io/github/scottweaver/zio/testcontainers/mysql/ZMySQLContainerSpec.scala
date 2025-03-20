@@ -18,13 +18,13 @@ package io.github.scottweaver.zio.testcontainers.mysql
 
 import com.dimafeng.testcontainers.MySQLContainer
 import io.github.scottweaver.models.JdbcInfo
-import zio._
-import zio.test._
+import zio.*
+import zio.test.*
 
 import java.sql.Connection
 import javax.sql.DataSource
 
-object ZMySQLContainerSpec extends ZIOSpecDefault {
+object ZMySQLContainerSpec extends ZIOSpecDefault:
   def spec =
     suite("ZMySQLContainerSpec")(
       test("Should start up a MySQL container that can be queried.") {
@@ -38,20 +38,19 @@ object ZMySQLContainerSpec extends ZIOSpecDefault {
           }
 
         def sqlTestOnDs(ds: DataSource) =
-          for {
+          for
             conn   <- ZIO.attempt(ds.getConnection)
             result <- sqlTestQuery(conn)
+          yield result
 
-          } yield (result)
-
-        val testCase = for {
+        val testCase = for
           conn      <- ZIO.service[Connection]
           ds        <- ZIO.service[DataSource]
           container <- ZIO.service[MySQLContainer]
           jdbcInfo  <- ZIO.service[JdbcInfo]
           result    <- sqlTestQuery(conn)
           result2   <- sqlTestOnDs(ds)
-        } yield assertTrue(
+        yield assertTrue(
           result == 1,
           result2 == 1,
           jdbcInfo.jdbcUrl == container.jdbcUrl,
@@ -66,4 +65,3 @@ object ZMySQLContainerSpec extends ZIOSpecDefault {
       ZMySQLContainer.Settings.default,
       ZMySQLContainer.live
     )
-}

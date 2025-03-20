@@ -16,20 +16,18 @@
 
 package io.github.scottweaver.zillen
 
-import zio._
+import zio.*
 
-trait Network {
+trait Network:
   def findOpenPort: DockerIO[Any, Int]
-}
 
-object Network {
+object Network:
 
   val layer = ZLayer.succeed[Network](NetworkLive) // Inference doesn't work as expected when using a case object.
 
   def findOpenPort = ZIO.serviceWithZIO[Network](_.findOpenPort)
-}
 
-case object NetworkLive extends Network {
+case object NetworkLive extends Network:
 
   def findOpenPort: DockerIO[Any, Int] =
     ZIO
@@ -46,4 +44,3 @@ case object NetworkLive extends Network {
       // Providing the default scope here guarantees that the 'release' function is invoked
       // and the socket is closed immediately after the call to `map` .
       .provide(Scope.default)
-}

@@ -18,23 +18,22 @@ package io.github.scottweaver.zio.testcontainers.kafka
 
 import com.dimafeng.testcontainers.KafkaContainer
 import org.apache.kafka.clients.consumer.ConsumerConfig
-import zio._
+import zio.*
 import zio.kafka.consumer.{Consumer, ConsumerSettings}
 import zio.kafka.producer.ProducerSettings
 
-object ZKafkaContainer {
+object ZKafkaContainer:
 
   type Settings = KafkaContainer.Def
 
-  object Settings {
+  object Settings:
     val default = ZLayer.succeed(KafkaContainer.Def())
-  }
 
   val live = ZLayer.scoped {
-    for {
+    for
       settings  <- ZIO.service[Settings]
       container <- makeContainer(settings)
-    } yield container
+    yield container
   }
 
   def makeContainer(settings: Settings) =
@@ -59,7 +58,7 @@ object ZKafkaContainer {
             ConsumerConfig.MAX_POLL_RECORDS_CONFIG         -> "10",
             ConsumerConfig.ALLOW_AUTO_CREATE_TOPICS_CONFIG -> "true"
           )
-          .withPerPartitionChunkPrefetch(16)
+          // .withPerPartitionChunkPrefetch(16)
           .withOffsetRetrieval(Consumer.OffsetRetrieval.Auto())
       }
     }
@@ -68,5 +67,3 @@ object ZKafkaContainer {
     ZIO.serviceWith[KafkaContainer](container => ProducerSettings(container.bootstrapServers.split(',').toList))
 
   }
-
-}

@@ -18,17 +18,17 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 
 final case class State(@jsonField("Status") status: State.Status)
 
-object State {
+object State:
 
   implicit val StateDecoder: JsonDecoder[State] = DeriveJsonDecoder.gen
 
   sealed trait Status
 
-  object Status {
+  object Status:
 
     case object Created extends Status
 
@@ -58,5 +58,3 @@ object State {
             s"Docker reported an unrecognized container status, '$unrecognized'.  Expected one of 'created', 'dead', 'exited', 'paused', 'removing', 'restarting', 'running'."
           )
       }
-  }
-}

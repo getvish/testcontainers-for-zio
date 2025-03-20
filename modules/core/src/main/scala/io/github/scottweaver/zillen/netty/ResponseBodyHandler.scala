@@ -18,15 +18,15 @@ package io.github.scottweaver
 package zillen
 package netty
 
-import io.netty.channel._
-import io.netty.handler.codec.http._
+import io.netty.channel.*
+import io.netty.handler.codec.http.*
 
 import java.nio.charset.Charset
 
 private[zillen] class ResponseContentHandler(val callback: (String, Boolean) => Unit)
-    extends ChannelInboundHandlerAdapter {
-  override def channelRead(ctx: ChannelHandlerContext, msg: Object): Unit = {
-    msg match {
+    extends ChannelInboundHandlerAdapter:
+  override def channelRead(ctx: ChannelHandlerContext, msg: Object): Unit =
+    msg match
       case content: DefaultHttpContent =>
         val body = content.content().toString(Charset.defaultCharset())
         callback(body, false)
@@ -37,8 +37,5 @@ private[zillen] class ResponseContentHandler(val callback: (String, Boolean) => 
         val body = content.content().toString(Charset.defaultCharset())
         callback(body, true)
       case _ =>
-    }
 
     super.channelRead(ctx, msg)
-  }
-}

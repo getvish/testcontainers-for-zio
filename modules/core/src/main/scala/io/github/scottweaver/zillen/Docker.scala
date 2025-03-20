@@ -16,17 +16,16 @@
 
 package io.github.scottweaver.zillen
 
-import netty._
+import netty.*
 
-object Docker extends ContainerOps with ModelOps with FailureOps with ReadyCheckOps {
+object Docker extends ContainerOps with ModelOps with FailureOps with ReadyCheckOps:
 
   object cmd extends CommandOps
 
   def layer(
-    dockerSettingsBuilder: DockerSettings => DockerSettings = identity
+      dockerSettingsBuilder: DockerSettings => DockerSettings = identity
   ) =
     DockerSettings.default(
       dockerSettingsBuilder
     ) >+> (nettyBootstrapLayer >>> NettyRequestHandler.layer >>> Interpreter.layer) >+>
       Network.layer ++ ReadyCheck.layer
-}

@@ -18,13 +18,12 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 
 final case class NetworkSettings(
-  @jsonField("Ports") ports: PortMap
+    @jsonField("Ports") ports: PortMap
 )
 
-object NetworkSettings {
+object NetworkSettings:
   implicit val networkSettingsCodec: JsonCodec[NetworkSettings] =
     DeriveJsonCodec.gen[NetworkSettings]
-}

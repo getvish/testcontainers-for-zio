@@ -16,12 +16,13 @@
 
 package io.github.scottweaver.zillen
 
-import zio._
+import zio.*
 
-import models._
-import Command.RemoveContainer._
+import models.*
+import Command.RemoveContainer.*
 
-private[zillen] trait ContainerOps { self: ReadyCheckOps =>
+private[zillen] trait ContainerOps:
+  self: ReadyCheckOps =>
 
   def createImage(image: Image): DockerIO[Interpreter, Image] =
     Interpreter.run(Command.CreateImage(image))
@@ -33,9 +34,9 @@ private[zillen] trait ContainerOps { self: ReadyCheckOps =>
     Interpreter.run(Command.InspectContainer(containerId))
 
   def removeContainer(
-    containerId: ContainerId,
-    force: Force.Type = Force.yes,
-    removeVolumes: Volumes.Type = Volumes.yes
+      containerId: ContainerId,
+      force: Force.Type = Force.yes,
+      removeVolumes: Volumes.Type = Volumes.yes
   ): DockerIO[Interpreter, ContainerId] =
     Interpreter.run(Command.RemoveContainer(containerId, force, removeVolumes))
 
@@ -45,26 +46,23 @@ private[zillen] trait ContainerOps { self: ReadyCheckOps =>
   def stopContainer(containerId: ContainerId): DockerIO[Interpreter, Command.StopContainer.Result] =
     Interpreter.run(Command.StopContainer(containerId))
 
-  def makeScopedContainer[T: Tag](create: Command.CreateContainer) = {
-    val acquire = for {
+  def makeScopedContainer[T: Tag](create: Command.CreateContainer) =
+    val acquire = for
       _              <- createImage(create.image)
       response       <- createContainer(create)
       _              <- startContainer(response.id)
       runningPromise <- readyWhenRunningPromise[T](response.id)
-    } yield (response, runningPromise)
+    yield (response, runningPromise)
 
     val release: (
-      (CreateContainerResponse, Promise[Nothing, Boolean])
+        (CreateContainerResponse, Promise[Nothing, Boolean])
     ) => URIO[ContainerSettings[T] with Interpreter with ReadyCheck, Unit] = { case (response, _) =>
-      (for {
+      (for
         _           <- stopContainer(response.id)
         donePromise <- doneWhenDeadOrExitedPromise[T](response.id)
         _           <- removeContainer(response.id)
         _           <- donePromise.await
-      } yield ()).mapError(_.asException).orDie
+      yield ()).mapError(_.asException).orDie
     }
 
     ZIO.acquireRelease(acquire)(release)
-
-  }
-}

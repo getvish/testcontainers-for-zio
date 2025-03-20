@@ -17,15 +17,15 @@
 package io.github.scottweaver.zio.aspect
 
 import io.github.scottweaver.zio.testcontainers.mysql.ZMySQLContainer
-import zio._
-import zio.test.Assertion._
-import zio.test._
+import zio.*
+import zio.test.Assertion.*
+import zio.test.*
 
 import java.sql.Connection
 
 import TestAspect.sequential
 
-object DbMigrationAspectSpec extends ZIOSpecDefault {
+object DbMigrationAspectSpec extends ZIOSpecDefault:
   def spec = suite("DatabaseMigrationAspect")(
     test("Should run Flyway migrations from the default location e.g. 'classpath:db/migration'.") {
 
@@ -36,10 +36,10 @@ object DbMigrationAspectSpec extends ZIOSpecDefault {
         count
       }
 
-      val testCase = for {
+      val testCase = for
         conn  <- ZIO.service[Connection]
         count <- testInsert(conn)
-      } yield assert(count)(equalTo(1))
+      yield assert(count)(equalTo(1))
 
       testCase
 
@@ -53,10 +53,10 @@ object DbMigrationAspectSpec extends ZIOSpecDefault {
         count
       }
 
-      val testCase = for {
+      val testCase = for
         conn  <- ZIO.service[Connection]
         count <- testInsert(conn)
-      } yield assert(count)(equalTo(1))
+      yield assert(count)(equalTo(1))
 
       testCase
 
@@ -70,10 +70,10 @@ object DbMigrationAspectSpec extends ZIOSpecDefault {
         count
       }
 
-      val testCase = for {
+      val testCase = for
         conn  <- ZIO.service[Connection]
         count <- testInsert(conn)
-      } yield assert(count)(equalTo(1))
+      yield assert(count)(equalTo(1))
 
       testCase
 
@@ -83,4 +83,3 @@ object DbMigrationAspectSpec extends ZIOSpecDefault {
       ZMySQLContainer.Settings.default,
       ZMySQLContainer.live
     ) @@ sequential
-}

@@ -16,11 +16,11 @@
 
 package io.github.scottweaver.zillen.models
 
-import zio._
-import zio.json._
-import zio.test._
+import zio.*
+import zio.json.*
+import zio.test.*
 
-object EncodingSpec extends ZIOSpecDefault {
+object EncodingSpec extends ZIOSpecDefault:
 
   val createImageResponseSuite = suite("CreateImageResponse")(
     test("[SCENARIO #1] should decode from JSON to a CreateImageResponse.") {
@@ -54,7 +54,7 @@ object EncodingSpec extends ZIOSpecDefault {
 
   val hostConfigSuite = suite("HostConfig")(
     test("should encode to the correct JSON format.") {
-      import HostConfig._
+      import HostConfig.*
 
       val hc: HostConfig =
         HostConfig(PortMap.makeOneToOne(ProtocolPort(8080, Protocol.TCP) -> HostInterface.makeUnsafeFromPort(8081)))
@@ -95,5 +95,3 @@ object EncodingSpec extends ZIOSpecDefault {
       hostConfigSuite,
       portSuite
     )
-
-}

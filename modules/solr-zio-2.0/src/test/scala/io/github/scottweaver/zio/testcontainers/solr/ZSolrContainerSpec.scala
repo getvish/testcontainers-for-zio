@@ -17,23 +17,21 @@
 package io.github.scottweaver.zio.testcontainers.solr
 
 import com.dimafeng.testcontainers.SolrContainer
-import zio._
-import zio.http._
-import zio.http.model._
-import zio.test._
+import zio.*
+import zio.http.*
+import zio.test.*
 
-object ZSolrContainerSpec extends ZIOSpecDefault {
+object ZSolrContainerSpec extends ZIOSpecDefault:
   override val spec =
     suite("ZSolrContainerSpec")(
       test("Should start up a Solr container that is ready") {
-        for {
+        for
           container <- ZIO.service[SolrContainer]
           client    <- ZIO.service[Client]
           resp <-
             client.host(container.host).port(container.solrPort).get(s"/solr/${container.collectionName}/admin/ping")
-        } yield assertTrue(
+        yield assertTrue(
           resp.status == Status.Ok
         )
-      }.provideShared(ZSolrContainer.Settings.default >>> ZSolrContainer.live, Client.default)
+      }.provideSomeShared[Scope](ZSolrContainer.Settings.default >>> ZSolrContainer.live, Client.default)
     )
-}

@@ -18,14 +18,13 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 import zio.json.ast.Json
 
-final case class ProtocolPort(portNumber: Int, protocol: Protocol) {
+final case class ProtocolPort(portNumber: Int, protocol: Protocol):
   def asField: String = s"$portNumber/${protocol.asField}"
-}
 
-object ProtocolPort {
+object ProtocolPort:
 
   implicit val PortEncoder: JsonEncoder[ProtocolPort] =
     JsonEncoder.string.contramap(_.asField)
@@ -48,17 +47,15 @@ object ProtocolPort {
   def makeSCTPPort(portNumber: Int): ProtocolPort =
     ProtocolPort(portNumber, Protocol.SCTP)
 
-  def fromString(portString: String): Either[String, ProtocolPort] = {
+  def fromString(portString: String): Either[String, ProtocolPort] =
     val portSplit = portString.split("/")
-    if (portSplit.length != 2) {
+    if portSplit.length != 2 then
       Left(s"Invalid port string format.  Expected `{protocol}/{port number}` but got `$portString` instead.")
-    } else {
+    else {
       val portNumberStr = portSplit(0)
       val portNumber =
-        try { Right(portNumberStr.toInt) }
-        catch {
-          case t: Throwable => Left(s"Invalid port number, '$portNumberStr'.  Cause: ${t.getLocalizedMessage()}")
-        }
+        try Right(portNumberStr.toInt)
+        catch case t: Throwable => Left(s"Invalid port number, '$portNumberStr'.  Cause: ${t.getLocalizedMessage()}")
       portNumber.flatMap { portNumber =>
         Protocol
           .fromString(portSplit(1))
@@ -66,11 +63,10 @@ object ProtocolPort {
       }
 
     }
-  }
 
   final case class Exposed(ports: List[ProtocolPort])
 
-  object Exposed {
+  object Exposed:
 
     val empty: Exposed = Exposed(List.empty)
 
@@ -83,6 +79,3 @@ object ProtocolPort {
     implicit val encoder: JsonEncoder[Exposed] = JsonEncoder.map[String, Json.Obj].contramap[Exposed] { exposed =>
       exposed.ports.map(port => port.asField -> emptyObj).toMap
     }
-  }
-
-}

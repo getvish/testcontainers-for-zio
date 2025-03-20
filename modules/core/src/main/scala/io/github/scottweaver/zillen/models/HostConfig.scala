@@ -18,16 +18,14 @@ package io.github.scottweaver
 package zillen
 package models
 
-import zio.json._
+import zio.json.*
 
 final case class HostConfig(
-  @jsonField("PortBindings") portBindings: PortMap
+    @jsonField("PortBindings") portBindings: PortMap
 )
 
-object HostConfig {
+object HostConfig:
 
   val empty = HostConfig(PortMap.empty)
 
   implicit val HostConfigCodec: JsonCodec[HostConfig] = DeriveJsonCodec.gen[HostConfig]
-
-}

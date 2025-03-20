@@ -19,25 +19,23 @@ package io.github.scottweaver.zio.aspect
 import io.github.scottweaver.models.JdbcInfo
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.configuration.FluentConfiguration
-import zio._
+import zio.*
 import zio.test.TestAspect.{before, beforeAll}
 
-object DbMigrationAspect {
+object DbMigrationAspect:
 
   type ConfigurationCallback = (FluentConfiguration) => FluentConfiguration
 
   private def doMigrate(jdbcInfo: JdbcInfo, configureCallback: ConfigurationCallback, locations: String*) =
     ZIO.attempt {
-      val flyway = configureCallback({
+      val flyway = configureCallback {
         val flyway = Flyway
           .configure()
           .dataSource(jdbcInfo.jdbcUrl, jdbcInfo.username, jdbcInfo.password)
 
-        if (locations.nonEmpty)
-          flyway.locations(locations: _*)
-        else
-          flyway
-      })
+        if locations.nonEmpty then flyway.locations(locations*)
+        else flyway
+      }
         .load()
       flyway.migrate
     }
@@ -46,18 +44,16 @@ object DbMigrationAspect {
     before(
       ZIO
         .service[JdbcInfo]
-        .flatMap(jdbcInfo => doMigrate(jdbcInfo, configureCallback, mirgationLocations: _*))
+        .flatMap(jdbcInfo => doMigrate(jdbcInfo, configureCallback, mirgationLocations*))
         .orDie
     )
 
   def migrateOnce(
-    migrationLocations: String*
+      migrationLocations: String*
   )(configureCallback: ConfigurationCallback = identity) =
     beforeAll(
       ZIO
         .service[JdbcInfo]
-        .flatMap(jdbcInfo => doMigrate(jdbcInfo, configureCallback, migrationLocations: _*))
+        .flatMap(jdbcInfo => doMigrate(jdbcInfo, configureCallback, migrationLocations*))
         .orDie
     )
-
-}

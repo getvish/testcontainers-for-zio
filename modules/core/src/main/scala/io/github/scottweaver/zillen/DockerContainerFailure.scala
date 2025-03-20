@@ -16,17 +16,17 @@
 
 package io.github.scottweaver.zillen
 
-import io.github.scottweaver.zillen.DockerContainerFailure._
-import io.github.scottweaver.zillen.models._
-import zio._
-import zio.json._
+import io.github.scottweaver.zillen.DockerContainerFailure.*
+import io.github.scottweaver.zillen.models.*
+import zio.*
+import zio.json.*
 
-sealed trait DockerContainerFailure { self =>
+sealed trait DockerContainerFailure:
+  self =>
 
   def asException: DockerContainerFailureException = DockerContainerFailureException(self)
-}
 
-object DockerContainerFailure {
+object DockerContainerFailure:
 
   final case class InvalidDockerRuntimeState(msg: String, cause: Option[Throwable] = None)
       extends DockerContainerFailure
@@ -41,13 +41,10 @@ object DockerContainerFailure {
 
   final case class DockerContainerFailureException(failure: DockerContainerFailure) extends Exception()
 
-}
-
-sealed trait CommandFailure extends DockerContainerFailure {
+sealed trait CommandFailure extends DockerContainerFailure:
   def command: Command
-}
 
-object CommandFailure {
+object CommandFailure:
 
   final case class ContainerNotFound(command: Command, containerId: ContainerId) extends CommandFailure
 
@@ -68,13 +65,12 @@ object CommandFailure {
   final case class UnexpectedHttpError(cause: Throwable, command: Command, uri: String) extends CommandFailure
 
   def decodeResponse[A: JsonDecoder](body: String, command: Command): DockerIO[Any, A] =
-    body.fromJson[A] match {
+    body.fromJson[A] match
       case Left(error) =>
         ZIO.debug(s"Failed to decode response '${error}'") *> ZIO.fail(
           DockerApiDecodingFailure(body, command, error)
         )
       case Right(a) => ZIO.succeed(a)
-    }
 
   def containerNotFound(command: Command, containerId: ContainerId) =
     ZIO.fail(ContainerNotFound(command, containerId))
@@ -83,25 +79,28 @@ object CommandFailure {
     ZIO.fail(ImageNotFound(command, image))
 
   def nettyRequest[A](
-    command: Command,
-    response: ZIO[Any, Throwable, (Int, String)],
-    uri: String
+      command: Command,
+      response: ZIO[Any, Throwable, (Int, String)],
+      uri: String
   ): DockerIO[Any, command.Response] =
-    response.mapError { (cause: Throwable) =>
-      UnexpectedHttpError(cause, command, uri)
-    }.flatMap(r => command.makeResponse(r._1, r._2))
+    response
+      .mapError { (cause: Throwable) =>
+        UnexpectedHttpError(cause, command, uri)
+      }
+      .flatMap(r => command.makeResponse(r._1, r._2))
 
   def nettyRequestNoResponse[A](
-    command: Command,
-    response: ZIO[Any, Throwable, Int],
-    uri: String
+      command: Command,
+      response: ZIO[Any, Throwable, Int],
+      uri: String
   ): DockerIO[Any, command.Response] =
-    response.mapError { (cause: Throwable) =>
-      UnexpectedHttpError(cause, command, uri)
-    }.flatMap(r => command.makeResponse(r, ""))
+    response
+      .mapError { (cause: Throwable) =>
+        UnexpectedHttpError(cause, command, uri)
+      }
+      .flatMap(r => command.makeResponse(r, ""))
 
   def unexpectedDockerApiError(body: String, command: Command, statusCode: Int): DockerIO[Any, command.Response] =
     decodeResponse[DockerErrorMessage](body, command).flatMap { message =>
       ZIO.fail(UnexpectedDockerApiError(message, command, statusCode))
     }
-}

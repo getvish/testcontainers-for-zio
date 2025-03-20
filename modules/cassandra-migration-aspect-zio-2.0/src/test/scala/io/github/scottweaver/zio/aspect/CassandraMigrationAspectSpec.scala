@@ -18,14 +18,14 @@ package io.github.scottweaver.zio.aspect
 
 import com.datastax.oss.driver.api.core.CqlSession
 import io.github.scottweaver.zio.testcontainers.cassandra.ZCassandraContainer
-import zio._
-import zio.test.Assertion._
+import zio.*
+import zio.test.Assertion.*
 import zio.test.TestAspect.sequential
-import zio.test._
+import zio.test.*
 
 import java.util.UUID
 
-object CassandraMigrationAspectSpec extends ZIOSpecDefault {
+object CassandraMigrationAspectSpec extends ZIOSpecDefault:
 
   def spec = suite("CassandraMigrationAspect")(
     test("Should run Cassandra migrations from the default location e.g. 'classpath:cassandra/migration'.") {
@@ -34,10 +34,10 @@ object CassandraMigrationAspectSpec extends ZIOSpecDefault {
         session.executeAsync(s"INSERT INTO person (id, name) VALUES (${UUID.randomUUID().toString}, 'Foo')")
       }
 
-      val testCase = for {
+      val testCase = for
         session <- ZIO.service[CqlSession]
         res     <- testInsert(session)
-      } yield assert(res.wasApplied())(equalTo(true))
+      yield assert(res.wasApplied())(equalTo(true))
 
       testCase
 
@@ -50,10 +50,10 @@ object CassandraMigrationAspectSpec extends ZIOSpecDefault {
         )
       }
 
-      val testCase = for {
+      val testCase = for
         session <- ZIO.service[CqlSession]
         res     <- testInsert(session)
-      } yield assert(res.wasApplied())(equalTo(true))
+      yield assert(res.wasApplied())(equalTo(true))
 
       testCase
 
@@ -63,4 +63,3 @@ object CassandraMigrationAspectSpec extends ZIOSpecDefault {
       ZCassandraContainer.Settings.default,
       ZCassandraContainer.live
     ) @@ sequential
-}

@@ -16,12 +16,12 @@
 
 package io.github.scottweaver.zillen
 
-import zio._
-import zio.test._
+import zio.*
+import zio.test.*
 
-import models._
+import models.*
 
-object InterpreterSpec extends ZIOSpecDefault {
+object InterpreterSpec extends ZIOSpecDefault:
 
   val postgresImage = Image("postgres:latest")
 
@@ -44,7 +44,7 @@ object InterpreterSpec extends ZIOSpecDefault {
       )
 
       val testCase =
-        for {
+        for
           name            <- ContainerName.make("zio-postgres-test-container").toZIO
           createImage     <- createImage
           createdResponse <- create(name)
@@ -53,25 +53,25 @@ object InterpreterSpec extends ZIOSpecDefault {
           stopping        <- stop(createdResponse.id)
           exited          <- exited(createdResponse.id).flatMap(_.await)
           removed         <- remove(createdResponse.id)
-        } yield (createImage, createdResponse, started, running, stopping, exited, removed)
+        yield (createImage, createdResponse, started, running, stopping, exited, removed)
 
-      testCase.map { case (createImage, createdResponse, started, running, stopping, exited, removed) =>
-        println(createdResponse)
-        assertTrue(
-          createImage == postgresImage,
-          createdResponse.warnings.isEmpty,
-          started == createdResponse.id,
-          running,
-          stopping == Command.StopContainer.Stopped(createdResponse.id),
-          exited,
-          removed == createdResponse.id
+      testCase
+        .map { case (createImage, createdResponse, started, running, stopping, exited, removed) =>
+          println(createdResponse)
+          assertTrue(
+            createImage == postgresImage,
+            createdResponse.warnings.isEmpty,
+            started == createdResponse.id,
+            running,
+            stopping == Command.StopContainer.Stopped(createdResponse.id),
+            exited,
+            removed == createdResponse.id
+          )
+        }
+        .provide(
+          Scope.default,
+          ContainerSettings.default[Any](),
+          Docker.layer()
         )
-      }.provide(
-        Scope.default,
-        ContainerSettings.default[Any](),
-        Docker.layer()
-      )
     }
   ) @@ TestAspect.sequential @@ TestAspect.withLiveClock
-
-}

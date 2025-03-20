@@ -17,29 +17,27 @@
 package io.github.scottweaver.zillen
 
 import io.github.scottweaver.zillen.Command.StopContainer.{NotRunning, Stopped}
-import io.github.scottweaver.zillen.Command._
+import io.github.scottweaver.zillen.Command.*
 import io.github.scottweaver.zillen.models.CreateContainerRequest
 import io.github.scottweaver.zillen.netty.NettyRequestHandler
 import io.netty.buffer.{ByteBuf, Unpooled}
-import io.netty.handler.codec.http._
-import zio._
-import zio.json._
+import io.netty.handler.codec.http.*
+import zio.*
+import zio.json.*
 
-trait Interpreter {
+trait Interpreter:
   def run(command: Command): DockerIO[Any, command.Response]
-}
 
-object Interpreter {
+object Interpreter:
 
   val layer = ZLayer.fromZIO(ZIO.serviceWith[NettyRequestHandler](InterpreterLive.apply))
 
   def run(command: Command) =
     ZIO.serviceWithZIO[Interpreter](_.run(command))
-}
 
-final case class InterpreterLive(nettyRequest: NettyRequestHandler) extends Interpreter {
+final case class InterpreterLive(nettyRequest: NettyRequestHandler) extends Interpreter:
 
-  private def makeRequest(uri: String, method: HttpMethod, byteBuf: Option[ByteBuf]) = {
+  private def makeRequest(uri: String, method: HttpMethod, byteBuf: Option[ByteBuf]) =
     val request: HttpRequest = new DefaultFullHttpRequest(
       HttpVersion.HTTP_1_1,
       method,
@@ -50,32 +48,30 @@ final case class InterpreterLive(nettyRequest: NettyRequestHandler) extends Inte
     byteBuf.map(byteBuf => request.headers().set(HttpHeaderNames.CONTENT_LENGTH, s"${byteBuf.readableBytes()}"))
 
     request
-  }
 
   private def makeDELETE(uri: String) = makeRequest(uri, HttpMethod.DELETE, None)
 
   private def makeGET(uri: String) =
     makeRequest(uri, HttpMethod.GET, None)
 
-  private def makePOST[A: JsonEncoder](uri: String, requestBody: A): HttpRequest = {
+  private def makePOST[A: JsonEncoder](uri: String, requestBody: A): HttpRequest =
     val json    = requestBody.toJson
     val bytes   = json.toString.getBytes("UTF-8")
     val byteBuf = Unpooled.wrappedBuffer(bytes)
     val request = makeRequest(uri, HttpMethod.POST, Some(byteBuf))
     request.headers().set(HttpHeaderNames.CONTENT_TYPE, "application/json")
     request
-  }
 
   private def makePOST(uri: String): HttpRequest =
     makeRequest(uri, HttpMethod.POST, None)
 
-  def run(command: Command): DockerIO[Any, command.Response] = {
+  def run(command: Command): DockerIO[Any, command.Response] =
 
     def widen[C <: Command { type Response = R0 }, R0](c: => DockerIO[Any, R0]): DockerIO[Any, command.Response] =
       c.asInstanceOf[DockerIO[Any, command.Response]]
 
     widen {
-      command match {
+      command match
         case c @ CreateImage(image) =>
           val uri     = s"http://localhost/v1.41/images/create?fromImage=${image}"
           val request = makePOST(uri)
@@ -113,9 +109,5 @@ final case class InterpreterLive(nettyRequest: NettyRequestHandler) extends Inte
                 case NotRunning(containerId) => ZIO.logInfo(s"Container '${containerId}' was not running.")
                 case Stopped(containerId)    => ZIO.logInfo(s"Successfully stopped container '${containerId}'.")
               }
-      }
 
     }
-  }
-
-}

@@ -16,11 +16,11 @@
 
 package io.github.scottweaver
 
-import zio._
+import zio.*
 
-import java.nio.file._
+import java.nio.file.*
 
-package object zillen {
+package object zillen:
 
   type Container = models.InspectContainerResponse
 
@@ -50,7 +50,7 @@ package object zillen {
 
   type ProtocolPort = models.ProtocolPort
 
-  private[zillen] def validFilePath(path: String): DockerIO[Any, Path] = {
+  private[zillen] def validFilePath(path: String): DockerIO[Any, Path] =
     val validPath: DockerIO[Any, Path] = ZIO.attempt(Paths.get(path)).catchAll {
       case ipe: InvalidPathException =>
         Docker.failInvalidConfig(s"'${path}' does not appear to be a valid file system path.", Some(ipe))
@@ -58,17 +58,14 @@ package object zillen {
     }
 
     def pathExists(path: Path) = ZIO.attempt(Files.exists(path)).orDie.flatMap { exists =>
-      if (!exists)
+      if !exists then
         Docker.failInvalidRuntimeState(
           s"The docker socket file, `${path}`, does not exist. Please verify that Docker is installed or you have started the Docker Desktop application."
         )
       else ZIO.unit
     }
 
-    for {
+    for
       path <- validPath
       _    <- pathExists(path)
-    } yield path
-  }
-
-}
+    yield path

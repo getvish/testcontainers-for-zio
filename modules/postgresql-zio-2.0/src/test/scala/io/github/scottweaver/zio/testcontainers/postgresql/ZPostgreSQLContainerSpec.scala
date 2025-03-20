@@ -18,13 +18,13 @@ package io.github.scottweaver.zio.testcontainers.postgres
 
 import com.dimafeng.testcontainers.PostgreSQLContainer
 import io.github.scottweaver.models.JdbcInfo
-import zio._
-import zio.test._
+import zio.*
+import zio.test.*
 
 import java.sql.Connection
 import javax.sql.DataSource
 
-object ZPostgreSQLContainerSpec extends ZIOSpecDefault {
+object ZPostgreSQLContainerSpec extends ZIOSpecDefault:
 
   private def imageSpec(imageName: String, imageVersion: String = "latest") =
     test(s"Should start up a $imageName:$imageVersion container that can be queried.") {
@@ -37,20 +37,19 @@ object ZPostgreSQLContainerSpec extends ZIOSpecDefault {
         }
 
       def sqlTestOnDs(ds: DataSource) =
-        for {
+        for
           conn   <- ZIO.attempt(ds.getConnection)
           result <- sqlTestQuery(conn)
+        yield result
 
-        } yield (result)
-
-      for {
+      for
         conn      <- ZIO.service[Connection]
         ds        <- ZIO.service[DataSource]
         container <- ZIO.service[PostgreSQLContainer]
         jdbcInfo  <- ZIO.service[JdbcInfo]
         result    <- sqlTestQuery(conn)
         result2   <- sqlTestOnDs(ds)
-      } yield assertTrue(
+      yield assertTrue(
         result == 1,
         result2 == 1,
         jdbcInfo.jdbcUrl == container.jdbcUrl,
@@ -76,4 +75,3 @@ object ZPostgreSQLContainerSpec extends ZIOSpecDefault {
       imageSpec("postgres"),
       imageSpec("timescale/timescaledb", "latest-pg14")
     ) @@ TestAspect.sequential
-}

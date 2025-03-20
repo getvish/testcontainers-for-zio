@@ -20,19 +20,19 @@ import com.dimafeng.testcontainers.MySQLContainer
 import com.mysql.cj.jdbc.MysqlDataSource
 import io.github.scottweaver.models.JdbcInfo
 import org.testcontainers.utility.DockerImageName
-import zio._
+import zio.*
 
 import java.sql.DriverManager
-object ZMySQLContainer {
+object ZMySQLContainer:
 
   final case class Settings(
-    imageVersion: String,
-    databaseName: String,
-    username: String,
-    password: String
+      imageVersion: String,
+      databaseName: String,
+      username: String,
+      password: String
   )
 
-  object Settings {
+  object Settings:
     val default = ZLayer.succeed(
       Settings(
         "latest",
@@ -41,9 +41,8 @@ object ZMySQLContainer {
         MySQLContainer.defaultPassword
       )
     )
-  }
 
-  val live = {
+  val live =
 
     def makeScopedConnection(container: MySQLContainer) =
       ZIO.acquireRelease(
@@ -78,12 +77,11 @@ object ZMySQLContainer {
       )
 
     ZLayer.scopedEnvironment {
-      for {
+      for
         settings  <- ZIO.service[Settings]
         container <- makeScopedContainer(settings)
         conn      <- makeScopedConnection(container)
-
-      } yield {
+      yield
 
         val jdbcInfo = JdbcInfo(
           driverClassName = container.driverClassName,
@@ -98,9 +96,5 @@ object ZMySQLContainer {
         dataSource.setPassword(container.password)
 
         ZEnvironment(jdbcInfo, conn, dataSource, container)
-      }
 
     }
-  }
-
-}

@@ -16,10 +16,10 @@
 
 package io.github.scottweaver.zillen
 
-import zio._
-import zio.test._
+import zio.*
+import zio.test.*
 
-object ContainerSpec extends ZIOSpecDefault {
+object ContainerSpec extends ZIOSpecDefault:
 
   val postgresImage   = Docker.makeImage("postgres:latest").toOption.get
   val name            = Docker.makeContainerName("zio-postgres-test-container").toOption.get
@@ -31,12 +31,11 @@ object ContainerSpec extends ZIOSpecDefault {
   val spec = suite("ContainerSpec")(
     test("#scopedContainer should properly run the entire lifecycle of a container.") {
 
-      val testCase = for {
+      val testCase = for
         scopedContainer         <- Docker.makeScopedContainer[Any](createContainer)
         (create, runningPromise) = scopedContainer
         running                 <- runningPromise.await
-
-      } yield running
+      yield running
 
       testCase.map { status =>
         assertTrue(status)
@@ -47,4 +46,3 @@ object ContainerSpec extends ZIOSpecDefault {
     ContainerSettings.default[Any](),
     Docker.layer()
   ) @@ TestAspect.withLiveClock
-}

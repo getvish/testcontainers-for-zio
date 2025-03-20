@@ -18,41 +18,37 @@ package io.github.scottweaver
 package zillen
 package models
 
-import io.github.scottweaver.zillen._
-import zio._
-import zio.json._
-import zio.prelude._
+import io.github.scottweaver.zillen.*
+import zio.*
+import zio.json.*
+import zio.prelude.*
 
-object PortMap extends Subtype[Map[ProtocolPort, NonEmptyChunk[HostInterface]]] {
+object PortMap extends Subtype[Map[ProtocolPort, NonEmptyChunk[HostInterface]]]:
 
   val empty: PortMap = wrap(Map.empty)
 
   def make(portMaps: (ProtocolPort, NonEmptyChunk[HostInterface])*): PortMap =
-    wrap(Map(portMaps: _*))
+    wrap(Map(portMaps*))
 
   def makeOneToOne(portMaps: (ProtocolPort, HostInterface)*): PortMap =
-    make(portMaps.map { case (port, hostPort) => (port, NonEmptyChunk(hostPort)) }: _*)
+    make(portMaps.map { case (port, hostPort) => (port, NonEmptyChunk(hostPort)) }*)
 
-  def makeAutoMapped(containerPorts: ProtocolPort*): DockerIO[Network, PortMap] = {
+  def makeAutoMapped(containerPorts: ProtocolPort*): DockerIO[Network, PortMap] =
     val withHostPort = ZIO
       .foreach(containerPorts)(port =>
         Network.findOpenPort.map(openPort =>
           port -> NonEmptyChunk(HostInterface.makePortOnly(HostInterface.HostPort.unsafeMake(openPort)))
         )
       )
-    withHostPort.map(mapped => make(mapped.toSeq: _*))
-  }
+    withHostPort.map(mapped => make(mapped.toSeq*))
 
   def makeFromExposedPorts(exposedPorts: ProtocolPort.Exposed): DockerIO[Network, PortMap] =
-    makeAutoMapped(exposedPorts.ports: _*)
+    makeAutoMapped(exposedPorts.ports*)
 
   implicit val PortMapCodec: JsonCodec[PortMap] =
     JsonCodec.map[ProtocolPort, NonEmptyChunk[HostInterface]].transform(wrap, unwrap)
 
-  implicit class Syntax(portMap: PortMap) {
+  implicit class Syntax(portMap: PortMap):
 
     def findExternalHostPort(port: Int, protocol: Protocol): Option[HostInterface] =
       portMap.get(ProtocolPort(port, protocol)).map(_.head)
-  }
-
-}
