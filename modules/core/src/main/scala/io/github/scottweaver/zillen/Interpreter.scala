@@ -16,11 +16,13 @@
 
 package io.github.scottweaver.zillen
 
-import io.github.scottweaver.zillen.Command.StopContainer.{NotRunning, Stopped}
 import io.github.scottweaver.zillen.Command.*
+import io.github.scottweaver.zillen.Command.StopContainer.NotRunning
+import io.github.scottweaver.zillen.Command.StopContainer.Stopped
 import io.github.scottweaver.zillen.models.CreateContainerRequest
 import io.github.scottweaver.zillen.netty.NettyRequestHandler
-import io.netty.buffer.{ByteBuf, Unpooled}
+import io.netty.buffer.ByteBuf
+import io.netty.buffer.Unpooled
 import io.netty.handler.codec.http.*
 import zio.*
 import zio.json.*

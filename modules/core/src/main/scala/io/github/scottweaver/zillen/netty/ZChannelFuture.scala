@@ -18,7 +18,8 @@ package io.github.scottweaver
 package zillen
 package netty
 
-import io.netty.util.concurrent.{Future, GenericFutureListener}
+import io.netty.util.concurrent.Future
+import io.netty.util.concurrent.GenericFutureListener
 import zio.*
 
 import java.util.concurrent.CancellationException

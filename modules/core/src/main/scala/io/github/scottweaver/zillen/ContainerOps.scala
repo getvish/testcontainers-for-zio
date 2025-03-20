@@ -56,7 +56,7 @@ private[zillen] trait ContainerOps:
 
     val release: (
         (CreateContainerResponse, Promise[Nothing, Boolean])
-    ) => URIO[ContainerSettings[T] with Interpreter with ReadyCheck, Unit] = { case (response, _) =>
+    ) => URIO[ContainerSettings[T] & Interpreter & ReadyCheck, Unit] = { case (response, _) =>
       (for
         _           <- stopContainer(response.id)
         donePromise <- doneWhenDeadOrExitedPromise[T](response.id)

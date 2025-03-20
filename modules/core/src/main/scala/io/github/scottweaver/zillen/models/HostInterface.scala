@@ -38,7 +38,7 @@ object HostInterface:
       wrap(i)
 
     implicit val hostPortCodec: JsonCodec[HostPort] =
-      JsonCodec.string.transformOrFail(s => safeIntFromString(s, s"Invalid host port").map(wrap), unwrap(_).toString)
+      JsonCodec.string.transformOrFail(s => safeIntFromString(s, "Invalid host port").map(wrap), unwrap(_).toString)
 
   def fromPortProtocol(pp: ProtocolPort): HostInterface =
     HostInterface(None, HostPort.unsafeMake(pp.portNumber))

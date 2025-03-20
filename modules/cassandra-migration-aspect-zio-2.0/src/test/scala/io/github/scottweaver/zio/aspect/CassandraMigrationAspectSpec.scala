@@ -19,9 +19,9 @@ package io.github.scottweaver.zio.aspect
 import com.datastax.oss.driver.api.core.CqlSession
 import io.github.scottweaver.zio.testcontainers.cassandra.ZCassandraContainer
 import zio.*
+import zio.test.*
 import zio.test.Assertion.*
 import zio.test.TestAspect.sequential
-import zio.test.*
 
 import java.util.UUID
 

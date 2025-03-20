@@ -18,8 +18,8 @@ package io.github.scottweaver.zio.aspect
 
 import io.github.scottweaver.zio.testcontainers.mysql.ZMySQLContainer
 import zio.*
-import zio.test.Assertion.*
 import zio.test.*
+import zio.test.Assertion.*
 
 import java.sql.Connection
 

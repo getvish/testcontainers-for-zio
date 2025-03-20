@@ -17,11 +17,15 @@
 package io.github.scottweaver.zio.aspect
 
 import com.datastax.oss.driver.api.core.CqlSession
+import org.cognitor.cassandra.migration.Database
+import org.cognitor.cassandra.migration.MigrationConfiguration
+import org.cognitor.cassandra.migration.MigrationRepository
+import org.cognitor.cassandra.migration.MigrationTask
 import org.cognitor.cassandra.migration.keyspace.Keyspace
-import org.cognitor.cassandra.migration.{Database, MigrationConfiguration, MigrationRepository, MigrationTask}
 import zio.*
 import zio.test.TestAspect
-import zio.test.TestAspect.{before, beforeAll}
+import zio.test.TestAspect.before
+import zio.test.TestAspect.beforeAll
 
 object CassandraMigrationAspect:
 

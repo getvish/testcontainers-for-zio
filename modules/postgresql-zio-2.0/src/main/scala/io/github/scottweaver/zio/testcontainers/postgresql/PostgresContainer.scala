@@ -42,7 +42,7 @@ final class PostgresContainer
         rs.getInt(1)
       }
       .mapError(
-        Docker.invalidConfig(s"Failed to execute query against Postgres.")
+        Docker.invalidConfig("Failed to execute query against Postgres.")
       )
       .flatMap { i =>
         if i == 1 then ZIO.succeed(true)
@@ -63,7 +63,7 @@ final class PostgresContainer
         )
       case None =>
         Docker.failInvalidConfig(
-          s"No listening host port found for Postgres container for internal port '5432/tcp'."
+          "No listening host port found for Postgres container for internal port '5432/tcp'."
         )
 
   private def makeConnection(url: String) =

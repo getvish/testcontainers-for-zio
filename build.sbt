@@ -1,17 +1,50 @@
-ThisBuild / version       := "0.11.0"
-ThisBuild / versionScheme := Some("early-semver")
-ThisBuild / organization  := "io.github.kitlangton"
-ThisBuild / description   := "Provides ZIO ZLayer wrappers around Scala Testcontainers"
-ThisBuild / homepage      := Some(url("https://github.com/kitlangton/testcontainers-for-zio"))
-ThisBuild / startYear     := Some(2025)
-ThisBuild / licenses      := List("Apache-2.0" -> new URL("http://www.apache.org/licenses/LICENSE-2.0.txt"))
+inThisBuild(
+  List(
+    organization := "io.github.kitlangton",
+    scalaVersion := "3.4.3",
+    homepage     := Some(url("https://github.com/kitlangton/testcontainers-for-zio")),
+    licenses     := List("Apache-2.0" -> url("https://www.apache.org/licenses/LICENSE-2.0")),
+    developers := List(
+      Developer("kitlangton", "Kit Langton", "kit.langton@gmail.com", url("https://github.com/kitlangton"))
+    ),
+    semanticdbEnabled := true,
+    semanticdbVersion := scalafixSemanticdb.revision
+  )
+)
+
+////////////////////////
+// sbt-github-actions //
+////////////////////////
+ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17"))
+
+ThisBuild / githubWorkflowEnv := Map("JAVA_OPTS" -> "-Xmx4g")
+ThisBuild / githubWorkflowTargetTags ++= Seq("v*")
+ThisBuild / githubWorkflowPublishTargetBranches :=
+  Seq(
+    RefPredicate.StartsWith(Ref.Tag("v")),
+    RefPredicate.Equals(Ref.Branch("main"))
+  )
+
+ThisBuild / githubWorkflowPublish := Seq(
+  WorkflowStep.Sbt(
+    commands = List("ci-release"),
+    name = Some("Publish project"),
+    env = Map(
+      "PGP_PASSPHRASE"    -> "${{ secrets.PGP_PASSPHRASE }}",
+      "PGP_SECRET"        -> "${{ secrets.PGP_SECRET }}",
+      "SONATYPE_PASSWORD" -> "${{ secrets.SONATYPE_PASSWORD }}",
+      "SONATYPE_USERNAME" -> "${{ secrets.SONATYPE_USERNAME }}"
+    )
+  )
+)
+
+addCommandAlias("prepare", "scalafixAll;scalafmtAll;githubWorkflowGenerate")
 
 lazy val root = project
   .in(file("."))
   .settings(
-    name               := "testcontainers-for-zio",
-    publish / skip     := true,
-    crossScalaVersions := Nil
+    name           := "testcontainers-for-zio",
+    publish / skip := true
   )
   .aggregate(
     core,

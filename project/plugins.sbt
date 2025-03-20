@@ -9,12 +9,6 @@ addSbtPlugin("com.typesafe"                      % "sbt-mima-plugin"           %
 addSbtPlugin("de.heikoseeberger"                 % "sbt-header"                % "5.10.0")
 addSbtPlugin("org.scalameta"                     % "sbt-mdoc"                  % "2.6.5")
 addSbtPlugin("org.scalameta"                     % "sbt-scalafmt"              % "2.5.4")
-// addSbtPlugin("pl.project13.scala" % "sbt-jcstress" % "0.2.0")
-// addSbtPlugin("pl.project13.scala" % "sbt-jmh"      % "0.4.3")
-// addSbtPlugin("org.portable-scala"                % "sbt-scala-native-crossproject" % "1.0.0")
-// addSbtPlugin("org.portable-scala"                % "sbt-scalajs-crossproject"      % "1.0.0")
-// addSbtPlugin("org.scala-js"                      % "sbt-scalajs"                   % "1.8.0")
-// addSbtPlugin("org.scala-native"                  % "sbt-scala-native"              % "0.4.0")
-
-// addSbtPlugin("com.geirsson"                      % "sbt-ci-release"            % "1.5.7")
-libraryDependencies += "org.snakeyaml" % "snakeyaml-engine" % "2.3"
+addSbtPlugin("com.github.sbt"                    % "sbt-ci-release"            % "1.9.3")
+addSbtPlugin("com.github.sbt"                    % "sbt-github-actions"        % "0.25.0")
+addSbtPlugin("org.scala-native"                  % "sbt-scala-native"          % "0.5.7")

@@ -19,7 +19,8 @@ package io.github.scottweaver.zio.testcontainers.kafka
 import com.dimafeng.testcontainers.KafkaContainer
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import zio.*
-import zio.kafka.consumer.{Consumer, ConsumerSettings}
+import zio.kafka.consumer.Consumer
+import zio.kafka.consumer.ConsumerSettings
 import zio.kafka.producer.ProducerSettings
 
 object ZKafkaContainer:
