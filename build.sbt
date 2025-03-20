@@ -83,8 +83,7 @@ val nettyVersion               = "4.1.79.Final"
 lazy val sharedSettings = Seq(
   libraryDependencies ++= Seq(
     "dev.zio" %% "zio" % zioVersion
-  ),
-  scalaVersion := "3.4.3"
+  )
 )
 
 lazy val core = project
