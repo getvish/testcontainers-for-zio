@@ -7,9 +7,11 @@ inThisBuild(
     developers := List(
       Developer("kitlangton", "Kit Langton", "kit.langton@gmail.com", url("https://github.com/kitlangton"))
     ),
-    semanticdbEnabled := true,
-    semanticdbVersion := scalafixSemanticdb.revision,
-    versionScheme     := Some("early-semver")
+    semanticdbEnabled        := true,
+    semanticdbVersion        := scalafixSemanticdb.revision,
+    versionScheme            := Some("early-semver"),
+    sonatypeCredentialHost   := "s01.oss.sonatype.org",
+    sonatypeRepository       := "https://s01.oss.sonatype.org/service/local"
   )
 )
 
