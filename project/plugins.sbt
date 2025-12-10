@@ -10,5 +10,6 @@ addSbtPlugin("de.heikoseeberger"                 % "sbt-header"                %
 addSbtPlugin("org.scalameta"                     % "sbt-mdoc"                  % "2.8.1")
 addSbtPlugin("org.scalameta"                     % "sbt-scalafmt"              % "2.5.6")
 addSbtPlugin("com.github.sbt"                    % "sbt-ci-release"            % "1.11.2")
+addSbtPlugin("org.xerial.sbt"                    % "sbt-sonatype"              % "3.12.2")
 addSbtPlugin("com.github.sbt"                    % "sbt-github-actions"        % "0.29.0")
 addSbtPlugin("org.scala-native"                  % "sbt-scala-native"          % "0.5.9")
