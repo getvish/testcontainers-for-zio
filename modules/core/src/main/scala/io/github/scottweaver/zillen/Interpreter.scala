@@ -75,34 +75,34 @@ final case class InterpreterLive(nettyRequest: NettyRequestHandler) extends Inte
     widen {
       command match
         case c @ CreateImage(image) =>
-          val uri     = s"http://localhost/v1.41/images/create?fromImage=${image}"
+          val uri     = s"http://localhost/v1.44/images/create?fromImage=${image}"
           val request = makePOST(uri)
           CommandFailure
             .nettyRequestNoResponse(c, nettyRequest.executeRequest(request), uri)
         case c @ InspectContainer(containerId) =>
-          val uri     = s"http://localhost/v1.41/containers/${containerId}/json"
+          val uri     = s"http://localhost/v1.44/containers/${containerId}/json"
           val request = makeGET(uri)
           CommandFailure
             .nettyRequest(c, nettyRequest.executeRequestWithResponse(request), uri)
         case c @ CreateContainer(env, exposedPorts, hostConfig, image, name) =>
           val nameQuery = name.map(n => s"?name=$n").getOrElse("")
-          val uri       = s"http://localhost/v1.41/containers/create${nameQuery}"
+          val uri       = s"http://localhost/v1.44/containers/create${nameQuery}"
           val request   = makePOST(uri, CreateContainerRequest(env, exposedPorts, hostConfig, image))
           CommandFailure
             .nettyRequest(c, nettyRequest.executeRequestWithResponse(request), uri)
         case c @ RemoveContainer(containerId, force, volumes) =>
-          val uri     = s"http://localhost/v1.41/containers/${containerId}?${force.asQueryParam}&${volumes.asQueryParam}"
+          val uri     = s"http://localhost/v1.44/containers/${containerId}?${force.asQueryParam}&${volumes.asQueryParam}"
           val request = makeDELETE(uri)
           CommandFailure
             .nettyRequest(c, nettyRequest.executeRequestWithResponse(request), uri)
         case c @ StartContainer(containerId) =>
-          val uri     = s"http://localhost/v1.41/containers/${containerId}/start"
+          val uri     = s"http://localhost/v1.44/containers/${containerId}/start"
           val request = makePOST(uri)
           ZIO.logInfo(s"Attempting to start container with id '${containerId}'.") *>
             CommandFailure
               .nettyRequest(c, nettyRequest.executeRequestWithResponse(request), uri)
         case c @ StopContainer(containerId) =>
-          val uri     = s"http://localhost/v1.41/containers/${containerId}/stop"
+          val uri     = s"http://localhost/v1.44/containers/${containerId}/stop"
           val request = makePOST(uri)
           ZIO.logInfo(s"Attempting to stop container with id '${containerId}'.") *>
             CommandFailure

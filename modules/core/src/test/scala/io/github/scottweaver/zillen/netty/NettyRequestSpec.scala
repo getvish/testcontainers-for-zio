@@ -33,9 +33,9 @@ object NettyRequestSpec extends ZIOSpecDefault:
         val request: HttpRequest = new DefaultFullHttpRequest(
           HttpVersion.HTTP_1_1,
           HttpMethod.POST,
-          "http://localhost/v1.41/images/create?fromImage=hello-world:latest",
+          "http://localhost/v1.44/images/create?fromImage=hello-world:latest",
           // HttpMethod.GET,
-          // "http://localhost/v1.41/images/json",
+          // "http://localhost/v1.44/images/json",
           Unpooled.EMPTY_BUFFER
         )
         request.headers().set(HttpHeaderNames.HOST, "daemon")
@@ -53,7 +53,7 @@ object NettyRequestSpec extends ZIOSpecDefault:
         val request: HttpRequest = new DefaultFullHttpRequest(
           HttpVersion.HTTP_1_1,
           HttpMethod.GET,
-          s"http://localhost/v1.41/containers/${containerId}/json",
+          s"http://localhost/v1.44/containers/${containerId}/json",
           Unpooled.EMPTY_BUFFER
         )
         request.headers().set(HttpHeaderNames.HOST, "daemon")
