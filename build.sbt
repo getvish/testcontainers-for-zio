@@ -22,9 +22,10 @@ ThisBuild / githubWorkflowEnv := Map("JAVA_OPTS" -> "-Xmx4g")
 ThisBuild / githubWorkflowTargetTags ++= Seq("v*")
 ThisBuild / githubWorkflowPublishTargetBranches :=
   Seq(
-    RefPredicate.StartsWith(Ref.Tag("v")),
-    RefPredicate.Equals(Ref.Branch("main"))
+    RefPredicate.StartsWith(Ref.Tag("v"))
   )
+
+ThisBuild / githubWorkflowPermissions := Some(Permissions.WriteAll)
 
 // Disable the test step in GitHub Actions
 ThisBuild / githubWorkflowBuild := Seq(
@@ -44,6 +45,11 @@ ThisBuild / githubWorkflowPublish := Seq(
       "SONATYPE_PASSWORD" -> "${{ secrets.SONATYPE_PASSWORD }}",
       "SONATYPE_USERNAME" -> "${{ secrets.SONATYPE_USERNAME }}"
     )
+  ),
+  WorkflowStep.Run(
+    commands = List("gh release create ${{ github.ref_name }} --generate-notes || true"),
+    name = Some("Create GitHub Release"),
+    env = Map("GH_TOKEN" -> "${{ secrets.GITHUB_TOKEN }}")
   )
 )
 
